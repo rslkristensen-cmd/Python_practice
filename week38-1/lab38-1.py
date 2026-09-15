@@ -58,6 +58,13 @@ app.layout = dbc.Container(
         # dbc.Row([dbc.Col(kpi_card(...), md=4), ...], className="mb-3 g-3"),
         dbc.Row(
             [
+                dbc.Col(kpi_card("Total revenue", f"{_total_rev:,.0f} kDKK"), md=4),
+                dbc.Col(kpi_card("Total units", f"{_total_units:,}"), md=4),
+                dbc.Col(kpi_card("Avg revenue / day", f"{_avg_daily:,.0f} kDKK"), md=4),
+            ],
+            className="mb-3 g-3"),
+        dbc.Row(
+            [
                 dbc.Col(
                     dbc.Card(
                         dbc.CardBody(
@@ -69,6 +76,12 @@ app.layout = dbc.Container(
                                 #   value=regions[0]
                                 #   clearable=False
                                 # dcc.Dropdown(...)
+                                dcc.Dropdown(
+                                    id="region-dd",
+                                    options=[{"label": r, "value": r} for r in regions],
+                                    value=regions[0],
+                                    clearable=False,
+                                ),
                             ]
                         )
                     ),
@@ -77,6 +90,7 @@ app.layout = dbc.Container(
                 # TODO 3: a dbc.Col (width=9) containing a dcc.Graph with
                 #   id="revenue-graph"
                 # dbc.Col(dcc.Graph(id=...), width=9),
+                dbc.Col(dcc.Graph(id="revenue-graph"), width=9),
             ]
         ),
     ],
@@ -93,7 +107,7 @@ app.layout = dbc.Container(
 #   - The function takes `region`, filters `sales` to that region, builds a
 #     daily-revenue line with plotly express, and RETURNS the figure.
 #     (Dash calls it for you whenever the dropdown changes — you never call it.)
-#
+
 # def update_graph(region):
 #     d = sales.loc[sales["region"] == region]
 #     daily = d.groupby("date", as_index=False)["revenue_kdkk"].sum()
@@ -101,6 +115,21 @@ app.layout = dbc.Container(
 #                   title=f"Daily revenue — {region}")
 #     return fig
 
+@callback(
+    Output("revenue-graph", "figure"),
+    Input("region-dd", "value"),
+)
+
+def update_graph(region):
+    d=sales.loc[sales["region"] == region]
+    daily = d.groupby("date", as_index=False)["revenue_kdkk"].sum()
+    fig = px.line(
+        daily,
+        x="date", y="revenue_kdkk",
+        title=f"Daily revenue — {region}",
+        labels={"revenue_kdkk": "Revenue (kDKK)", "date": ""},
+    )
+    return fig
 
 if __name__ == "__main__":
     app.run(debug=True)
