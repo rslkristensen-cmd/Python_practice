@@ -107,22 +107,22 @@ def filter_data(sel_regions, sel_products):
 # and fills the three KPI cards. This is also your second multi-Input: the
 # store's data AND the metric are two independent Inputs.
 # ============================================================================
-# @callback(
-#     Output("kpi-total", "children"),
-#     Output("kpi-avg", "children"),
-#     Output("kpi-top", "children"),
-#     Input("filtered", "data"),        # <- the SHARED store, written by filter_data
-#     Input("metric-radio", "value"),   # <- a second, independent Input
-# )
-# def render_kpis(data, metric):
-#     d = df_from_store(data)
-#     if d.empty:
-#         return "–", "–", "–"          # guard: nothing selected, don't crash
-#     unit  = "kDKK" if metric == "revenue_kdkk" else "units"
-#     total = d[metric].sum()
-#     avg   = d.groupby("date")[metric].sum().mean()
-#     top   = d.groupby("region")[metric].sum().idxmax()
-#     return f"{total:,.0f} {unit}", f"{avg:,.0f} {unit}", top
+ @callback(
+     Output("kpi-total", "children"),
+     Output("kpi-avg", "children"),
+     Output("kpi-top", "children"),
+     Input("filtered", "data"),        # <- the SHARED store, written by filter_data
+     Input("metric-radio", "value"),   # <- a second, independent Input
+ )
+ def render_kpis(data, metric):
+     d = df_from_store(data)
+     if d.empty:
+         return "–", "–", "–"          # guard: nothing selected, don't crash
+     unit  = "kDKK" if metric == "revenue_kdkk" else "units"
+     total = d[metric].sum()
+     avg   = d.groupby("date")[metric].sum().mean()
+     top   = d.groupby("region")[metric].sum().idxmax()
+     return f"{total:,.0f} {unit}", f"{avg:,.0f} {unit}", top
 
 
 # ============================================================================
@@ -148,19 +148,19 @@ def render_line(data, metric):
 # TODO 2 — extend the given pattern yourself: a bar chart of the metric by
 # region, reading the same store + metric. Mirror render_line above.
 # ============================================================================
-# @callback(
-#     Output("bar-graph", "figure"),
-#     Input("filtered", "data"),
-#     Input("metric-radio", "value"),
-# )
-# def render_bar(data, metric):
-#     d = df_from_store(data)
-#     label = METRICS[metric]
-#     if d.empty:
-#         return px.bar(title="No data for this selection")
-#     by_region = d.groupby("region", as_index=False)[metric].sum()
-#     return px.bar(by_region.sort_values(metric), x=metric, y="region", orientation="h",
-#                   title=f"{label} by region")
+@callback(
+     Output("bar-graph", "figure"),
+     Input("filtered", "data"),
+     Input("metric-radio", "value"),
+ )
+ def render_bar(data, metric):
+     d = df_from_store(data)
+     label = METRICS[metric]
+     if d.empty:
+         return px.bar(title="No data for this selection")
+     by_region = d.groupby("region", as_index=False)[metric].sum()
+     return px.bar(by_region.sort_values(metric), x=metric, y="region", orientation="h",
+                   title=f"{label} by region")
 
 
 if __name__ == "__main__":

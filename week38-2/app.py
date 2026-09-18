@@ -145,6 +145,6 @@ def render_bar(data, metric):
     return px.bar(by_region.sort_values(metric), x=metric, y="region", orientation="h",
                   title=f"{label} by region")
 
-# !!!!! VIGTIGT Always remember this has to be debug=True!!!!!!!
+# !!!!! Always remember this has to be debug=True!!!!!!!
 if __name__ == "__main__":
     app.run(debug=True)
