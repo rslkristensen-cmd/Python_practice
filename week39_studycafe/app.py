@@ -26,6 +26,8 @@ windfarm = pd.read_csv("data/windfarm.csv", parse_dates=["date"])
 farms = sorted(windfarm["farm"].unique())
 METRICS1 = {"power_mwh": "Power Output", "turbines_online": "Turbine Availability"}
 METRICS2 = {"downtime_hours": "Downtime Hours", "wind_speed_ms": "Wind Speed (m/s)"}
+METRICS3 = {"grid_price_dkk": "Grid Price (DKK)", "downtime_hours": "Downtime Hours"}  # Section 3 Y-axis
+METRICS4 = {"wind_speed_ms": "Wind Speed (m/s)", "power_mwh": "Power Output"}  # Section 3 X-axis
 
 
 def df_to_store(df):
@@ -74,6 +76,18 @@ section2 = dbc.Card(dbc.CardBody([
                    value="downtime_hours"),
 ]))
 
+section3 = dbc.Card(dbc.CardBody([
+    html.Label("X-axis"),
+    dcc.Dropdown(id="metric-x-dd",
+                 options=[{"label": lbl, "value": col} for col, lbl in METRICS4.items()],
+                 value="wind_speed_ms", clearable=False),
+    html.Label("Y-axis", className="mt-3"),
+    dcc.Dropdown(id="metric-y-dd",
+                 options=[{"label": lbl, "value": col} for col, lbl in METRICS3.items()],
+                 value="grid_price_dkk", clearable=False),
+]))
+
+
 app.layout = dbc.Container([
     html.H2("Windfarm Explorer", className="my-3"),
     dcc.Store(id="filtered-prod"),   # Section 1: windfarm rows for the checked farms
@@ -101,6 +115,12 @@ app.layout = dbc.Container([
             dcc.Graph(id="histogram"),
             html.Div(id="summary-table"),
         ], md=9),
+    ], className="g-3"),
+
+    html.H4("Section 3 - Price & Performance Correlation"),
+    dbc.Row([
+        dbc.Col(section3, md=3),
+        dbc.Col(dcc.Graph(id="scatterplot"), md=9),
     ], className="g-3"),
 ], fluid=True)
 
@@ -197,6 +217,24 @@ def render_summary(data, metric):
     return dbc.Table.from_dataframe(table_df, striped=True, bordered=True, hover=True, size="sm")
 
 
+# =====================  SECTION 3 - Price & Performance Correlation  ========
+
+# --- callback 7: scatter plot (no farm filter here, so no store is needed) ---
+@callback(
+    Output("scatterplot", "figure"),
+    Input("metric-x-dd", "value"),
+    Input("metric-y-dd", "value"),
+)
+def render_scatter(x_col, y_col):
+    x_label, y_label = METRICS4[x_col], METRICS3[y_col]
+    return px.scatter(windfarm, x=x_col, y=y_col, color="status",
+                      labels={x_col: x_label, y_col: y_label},
+                      title=f"{y_label} vs {x_label}")
+
+
 # !!!!! Always remember this has to be debug=True!!!!!!!
 if __name__ == "__main__":
     app.run(debug=True)
+
+# git add -A
+# git commit -m "Complete w39 study cafe"
