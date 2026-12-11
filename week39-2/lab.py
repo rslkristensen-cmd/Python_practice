@@ -149,13 +149,12 @@ for r in reports:
 
 from region_report import TypedRegionReport
 
-east2 = TypedRegionReport("East", [20, 100, 60.2, 49])
-print(east2.region, east2.total(), round(east2.average(), 1))
-print(east2.classify())
-
 # TODO: import RegionReport from region_report.py (see steps above), then re-create an
 # object and print region/total/classify to confirm the import worked.
 
+east2 = TypedRegionReport("East", [20, 100, 60.2, 49])
+print(east2.region, east2.total(), round(east2.average(), 1))
+print(east2.classify())
 
 # ## 6. Save your work  (the git habit)
 # ```bash
